@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\EnrollMatakuliahRequest;
 use App\Models\Matakuliah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,15 +22,13 @@ class MatakuliahController extends Controller
     }
 
     // mahasiswa mengambil matakuliah
-    public function enrollMatakuliah(Request $request)
+    public function enrollMatakuliah(EnrollMatakuliahRequest $request)
     {
         $mahasiswa = Auth::user();
 
-        $validated = $request->validate([
-            'mkId' => 'required|exists:matakuliahs,id',
-        ]);
+        $validated = $request->validated();
 
-        $cekEnroll = $mahasiswa->matakuliahs()->where('matakuliahs.id', $request->mkId)->first();
+        $cekEnroll = $mahasiswa->matakuliahs()->where('matakuliahs.id', $validated['mkId'])->first();
         
         if($cekEnroll){
             return response()->json([

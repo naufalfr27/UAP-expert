@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\LoginRequest;
+use App\Http\Requests\RegisterRequest;
 use Illuminate\Http\Request;
 use App\Models\Mahasiswa;
 use Illuminate\Support\Facades\Hash;
@@ -9,23 +11,12 @@ use Illuminate\Support\Facades\Hash;
 class AuthController extends Controller
 {
     // Register new mahasiswa
-    public function register(Request $request)
+    public function register(RegisterRequest $request)
     {
-        $validate = $request->validate([
-            'nim' => 'required|string|unique:mahasiswas,nim',
-            'nama' => 'required|string',
-            'angkatan' => 'required|integer',
-            'password' => 'required|string|min:6',
-            'prodi_id' => 'required|exists:prodis,id',
-        ]);
+        $validated = $request->validated();
 
-        $mahasiswa = Mahasiswa::create([
-            'nim' => $validate['nim'],
-            'nama' => $validate['nama'],
-            'angkatan' => $validate['angkatan'],
-            'password' => Hash::make($validate['password']),
-            'prodi_id' => $validate['prodi_id'],
-        ]);
+        $validated['password'] = Hash::make($validated['password']);
+        $mahasiswa = Mahasiswa::create($validated);
 
         return response()->json([
             'message' => 'Registration successful', 
@@ -34,12 +25,9 @@ class AuthController extends Controller
     }
 
     // Login mahasiswa
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $credentials = $request->validate([
-            'nim' => 'required|string',
-            'password' => 'required|string',
-        ]);
+        $credentials = $request->validated();
 
         $mahasiswa = Mahasiswa::where('nim', $credentials['nim'])->first();
 
